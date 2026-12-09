@@ -98,6 +98,16 @@ cd ~/MagicMirror/modules/MMM-GroveGestures/py
 python gesture_print.py
 ```
 
+## Update
+
+```bash
+cd ~/MagicMirror/modules/MMM-GroveGestures
+git pull
+npm install
+```
+
+Restart MagicMirror after updating the module.
+
 ## Configuration
 
 ### Simple Version
