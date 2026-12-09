@@ -34,7 +34,7 @@ Module.register("MMM-GroveGestures", {
         "CLOCKWISE": {
           moduleExec: {
             module: [],
-            exec: (module, gestures) => {
+            exec: (module) => {
               module.hide(1000, () => { }, { lockString: "GESTURE" })
             }
           }
@@ -42,7 +42,7 @@ Module.register("MMM-GroveGestures", {
         "ANTICLOCKWISE": {
           moduleExec: {
             module: [],
-            exec: (module, gestures) => {
+            exec: (module) => {
               module.show(1000, null, {lockstring:"GESTURE"})
             }
           }
@@ -104,13 +104,13 @@ Module.register("MMM-GroveGestures", {
     return wrapper
   },
 
-  notificationReceived: function(noti, payload, sender) {
+  notificationReceived: function(noti, payload) {
     if (noti == "DOM_OBJECTS_CREATED") {
       this.prepare()
     }
 
-    var commandSetName = ""
-    if (this.config.commandSetTrigger.hasOwnProperty(noti)) {
+    var commandSetName
+    if (Object.prototype.hasOwnProperty.call(this.config.commandSetTrigger, noti)) {
       if (typeof this.config.commandSetTrigger[noti] == "function") {
         commandSetName = this.config.commandSetTrigger[noti](payload)
       } else {
@@ -120,7 +120,7 @@ Module.register("MMM-GroveGestures", {
     }
   },
 
-  socketNotificationReceived: function(noti, payload, sender) {
+  socketNotificationReceived: function(noti, payload) {
     var gestures = {
       status: noti,
       last: payload.last,
@@ -170,12 +170,10 @@ Module.register("MMM-GroveGestures", {
   },
 
   doCommand: function(command, gestures=null) {
-    var sequence = gestures.sequence
-
-    if (command.hasOwnProperty("shellExec")) {
+    if (Object.prototype.hasOwnProperty.call(command, "shellExec")) {
       this.sendSocketNotification("SHELLEXEC", command.shellExec)
     }
-    if (command.hasOwnProperty("moduleExec")) {
+    if (Object.prototype.hasOwnProperty.call(command, "moduleExec")) {
       var tm = command.moduleExec.module
       if (Array.isArray(tm)) {
         // do nothing
@@ -186,14 +184,14 @@ Module.register("MMM-GroveGestures", {
       } else {
         tm = []
       }
-      var modules = MM.getModules().enumerate((module)=>{
+      MM.getModules().enumerate((module)=>{
         if (tm.length == 0 || tm.includes(module.name)) {
           //console.log("EXEC", command.moduleExec.exec)
           command.moduleExec.exec(module, gestures)
         }
       })
     }
-    if (command.hasOwnProperty("notificationExec")) {
+    if (Object.prototype.hasOwnProperty.call(command, "notificationExec")) {
       var noti = (command.notificationExec.notification) ? command.notificationExec.notification : this.config.defaultNotification
       var payload = (typeof command.notificationExec.payload == "undefined") ? gestures : command.notificationExec.payload
       this.sendNotification(noti, payload)
@@ -207,7 +205,7 @@ Module.register("MMM-GroveGestures", {
   },
 
   setCommandSet: function(commandSetName) {
-    if (this.config.commandSet.hasOwnProperty(commandSetName)) {
+    if (Object.prototype.hasOwnProperty.call(this.config.commandSet, commandSetName)) {
       this.config.command = Object.assign({}, this.config.commandSet[commandSetName])
     }
   }

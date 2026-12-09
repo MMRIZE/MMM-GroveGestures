@@ -26,7 +26,7 @@ module.exports = NodeHelper.create({
         this.job(payload)
         break
       case "SHELLEXEC":
-        exec(payload, (e,so,se)=>{
+        exec(payload, (e)=>{
           this.log("[GESTURE] Shell command: " + payload)
           if (e) console.log(e)
         })
@@ -52,8 +52,7 @@ module.exports = NodeHelper.create({
     this.shell = new PythonShell(py, option)
     this.shell.on("message", (message)=>{
       this.log("[GESTURE] ORIGIN:" + message)
-      var gesture = null
-      gesture = (map.hasOwnProperty(message)) ? map[message] : null
+      var gesture = (Object.prototype.hasOwnProperty.call(map, message)) ? map[message] : null
       if (gesture) {
         this.gestureProcess(gesture)
       }
