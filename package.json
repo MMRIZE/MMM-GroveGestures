@@ -3,6 +3,7 @@
   "version": "1.1.2",
   "description": "MagicMirror module - detect gesture with GroveGesture sensor(PAJ7620u2)",
   "main": "MMM-GroveGestures.js",
+  "type": "commonjs",
   "keywords": [
     "magic mirror",
     "module",
@@ -24,6 +25,13 @@
   },
   "homepage": "https://github.com/MMRIZE/MMM-GroveGestures#readme",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "lint": "eslint",
+    "lint:fix": "eslint --fix",
+    "test": "node --run lint"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
   }
 }
