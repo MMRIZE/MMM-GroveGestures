@@ -1,6 +1,5 @@
 const path = require("path")
-const exec = require("child_process").exec
-const {PythonShell} = require("python-shell")
+const {exec, spawn} = require("child_process")
 
 var NodeHelper = require('node_helper')
 
@@ -10,13 +9,18 @@ module.exports = NodeHelper.create({
     this.config = {}
     this.gestureSequence = ""
     this.commandTimer = null
+    this.restartTimer = null
     this.shell = null
+    this.stopped = false
   },
 
   stop: function() {
+    this.stopped = true
+    clearTimeout(this.commandTimer)
+    clearTimeout(this.restartTimer)
     this.log("[GESTURE] Finishing...")
     if (this.shell) {
-      this.shell.end()
+      this.shell.kill()
     }
   },
 
@@ -42,32 +46,41 @@ module.exports = NodeHelper.create({
 
   job: function(config) {
     this.config = config
+    this.stopped = false
     var map = this.config.gestureMapFromTo
     var py = path.resolve(__dirname, "py", "gesture_print.py")
-    var option = {
-      mode: "text",
-      pythonPath:this.config.pythonPath,
-      pythonOptions: ['-u'],
-    }
-    this.shell = new PythonShell(py, option)
-    this.shell.on("message", (message)=>{
-      this.log("[GESTURE] ORIGIN:" + message)
-      var gesture = (Object.prototype.hasOwnProperty.call(map, message)) ? map[message] : null
-      if (gesture) {
-        this.gestureProcess(gesture)
+    var output = ""
+    this.shell = spawn(this.config.pythonPath, ["-u", py])
+
+    this.shell.stdout.setEncoding("utf8")
+    this.shell.stdout.on("data", (chunk)=>{
+      output += chunk
+      var lines = output.split(/\r?\n/)
+      output = lines.pop()
+      for (const message of lines) {
+        this.log("[GESTURE] ORIGIN:" + message)
+        var gesture = (Object.prototype.hasOwnProperty.call(map, message)) ? map[message] : null
+        if (gesture) {
+          this.gestureProcess(gesture)
+        }
       }
     })
-    this.shell.on("error", (message)=>{
-      this.shell.end()
-      if (!message.traceback.search("KeyboardInterrupt")) {
-        this.log(message)
-      } else {
-        this.log("Keyboard Interrupted")
-      }
+
+    this.shell.stderr.setEncoding("utf8")
+    this.shell.stderr.on("data", (message)=>{
+      this.log(message.trim())
+    })
+
+    this.shell.on("error", (error)=>{
+      this.log(error.message)
       this.log("[GESTURE] Gesture script is finished.")
     })
+
     this.shell.on("close", ()=>{
-      setTimeout(()=>{
+      this.shell = null
+      if (this.stopped) return
+      this.restartTimer = setTimeout(()=>{
+        if (this.stopped) return
         this.log("[GESTURE] Python script is terminated. It will restart soon.")
         this.job(config)
       }, 500)

@@ -77,7 +77,6 @@ sudo apt-get install i2c-tools
 cd ~/MagicMirror/modules
 git clone https://github.com/MMRIZE/MMM-GroveGestures
 cd MMM-GroveGestures
-npm install
 cd scripts
 chmod +x *.sh
 ```
@@ -103,7 +102,6 @@ python gesture_print.py
 ```bash
 cd ~/MagicMirror/modules/MMM-GroveGestures
 git pull
-npm install
 ```
 
 Restart MagicMirror after updating the module.

@@ -20,9 +20,6 @@
     "type": "git",
     "url": "git+https://github.com/MMRIZE/MMM-GroveGestures.git"
   },
-  "dependencies": {
-    "python-shell": "^1.0.6"
-  },
   "homepage": "https://github.com/MMRIZE/MMM-GroveGestures#readme",
   "scripts": {
     "lint": "eslint",
