@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "verbose": {
+      "type": "boolean",
+      "description": "Log gesture sensor messages"
+    },
+    "recognitionTimeout": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Delay in milliseconds before a gesture sequence is completed"
+    },
+    "cancelGesture": {
+      "type": "string",
+      "description": "Gesture that cancels the current sequence"
+    },
+    "visible": {
+      "type": "boolean",
+      "description": "Display the current gesture sequence on screen"
+    },
+    "idleTimer": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Idle timeout in milliseconds; 0 disables the idle command"
+    },
+    "onIdle": {
+      "$ref": "#/$defs/command",
+      "description": "Command executed after the idle timeout"
+    },
+    "onDetected": {
+      "$ref": "#/$defs/command",
+      "description": "Command executed whenever a sensor event is detected"
+    },
+    "defaultCommandSet": {
+      "type": "string",
+      "description": "Command set selected when the module starts"
+    },
+    "commandSet": {
+      "type": "object",
+      "description": "Named sets of gesture sequence commands",
+      "additionalProperties": {
+        "$ref": "#/$defs/commandMap"
+      }
+    },
+    "command": {
+      "$ref": "#/$defs/commandMap",
+      "description": "Currently active command map; normally derived from commandSet"
+    },
+    "commandSetTrigger": {
+      "type": "object",
+      "description": "Notification names mapped to command set names or callbacks",
+      "additionalProperties": {
+        "description": "Command set name or callback returning a command set name"
+      }
+    },
+    "gestureMapFromTo": {
+      "type": "object",
+      "description": "Map sensor gesture names to configured gesture names",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "defaultNotification": {
+      "type": "string",
+      "description": "Fallback notification for commands without an explicit notification name"
+    },
+    "pythonPath": {
+      "type": "string",
+      "description": "Path to the Python interpreter used for sensor access"
+    }
+  },
+  "$defs": {
+    "commandMap": {
+      "type": "object",
+      "description": "Gesture sequences mapped to commands",
+      "additionalProperties": {
+        "$ref": "#/$defs/command"
+      }
+    },
+    "command": {
+      "type": "object",
+      "properties": {
+        "shellExec": {
+          "type": "string",
+          "description": "Shell command to execute"
+        },
+        "notificationExec": {
+          "type": "object",
+          "properties": {
+            "notification": {
+              "type": "string"
+            },
+            "payload": {
+              "description": "Notification payload; omit to use the detected gesture data"
+            }
+          }
+        },
+        "moduleExec": {
+          "type": "object",
+          "properties": {
+            "module": {
+              "oneOf": [
+                { "type": "string" },
+                {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              ],
+              "description": "Module names to target; an empty array targets every module"
+            },
+            "exec": {
+              "description": "Callback receiving a module instance and the gesture data"
+            }
+          }
+        }
+      }
+    }
+  }
+}
